@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #06090F;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+/* Premium Custom Glassmorphism Cards & Glowing styles */
+.glass-panel {
+  background: rgba(14, 19, 31, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(31, 42, 69, 0.5);
+}
+
+.glass-panel-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 240, 255, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 240, 255, 0.08);
+}
+
+.neon-border {
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.neon-text-glow {
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+
+.neon-box-glow {
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+}
+
+/* Custom Scrollbar for Luxury UX */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06090F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1F2A45;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00F0FF;
+}
