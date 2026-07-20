@@ -15,8 +15,10 @@ import { AuthPages } from './components/AuthPages';
 import { MarketingPages } from './components/MarketingPages';
 import { Blog } from './components/Blog';
 
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
+
 function AppContent() {
-  const { currentUser, logout } = useAppState();
+  const { currentUser, logout, toasts, removeToast } = useAppState();
 
   // Custom router state since we want 100% build-safe programmatical execution with Zero broken Vite routes!
   const [currentPath, setCurrentPath] = useState<string>('/');
@@ -34,7 +36,7 @@ function AppContent() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen justify-between">
+    <div className="flex flex-col min-h-screen justify-between bg-[#06090F] text-white">
 
       {/* Sticky Premium Navigation */}
       <Navbar
@@ -43,6 +45,41 @@ function AppContent() {
         currentUser={currentUser}
         onLogout={logout}
       />
+
+      {/* Dynamic Toast Alert Popups */}
+      <div className="fixed bottom-24 left-6 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full">
+        {toasts && toasts.map((t) => (
+          <div
+            key={t.id}
+            onClick={() => removeToast(t.id)}
+            className={`p-4 rounded-xl border pointer-events-auto cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.6)] hover:scale-102 transition-all flex items-start gap-3 animate-slide-up select-none ${
+              t.type === 'success' ? 'bg-[#061D15]/95 border-emerald-500/40' :
+              t.type === 'error' ? 'bg-[#2D0F14]/95 border-red-500/40' :
+              t.type === 'warning' ? 'bg-[#291A09]/95 border-amber-500/40' :
+              'bg-[#0E131F]/95 border-electric-blue/40'
+            }`}
+          >
+            {/* Type Indicator Icon */}
+            <div className="shrink-0 mt-0.5">
+              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+              {t.type === 'error' && <AlertCircle className="w-4 h-4 text-red-400" />}
+              {t.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
+              {t.type === 'info' && <Info className="w-4 h-4 text-electric-blue" />}
+            </div>
+
+            {/* Description Text */}
+            <div className="flex-grow space-y-1 text-xs">
+              <p className="font-extrabold text-white">{t.title}</p>
+              <p className="text-gray-400 leading-relaxed text-[11px]">{t.description}</p>
+            </div>
+
+            {/* Close Button */}
+            <button className="shrink-0 text-gray-500 hover:text-white transition-colors">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
 
       {/* Main Dynamic Workspace Router */}
       <div className="flex-grow">

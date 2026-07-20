@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppState } from '../lib/state';
-import { ShieldCheck, UserCheck, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, UserCheck, AlertTriangle, Key, HelpCircle, ArrowLeft, CheckCircle } from 'lucide-react';
 
 interface AuthPagesProps {
   onNavigate: (path: string) => void;
@@ -9,7 +9,8 @@ interface AuthPagesProps {
 export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
   const { login, signup } = useAppState();
 
-  const [activeMode, setActiveMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [activeMode, setActiveMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
+  const [selectedRole, setSelectedRole] = useState<'admin' | 'client'>('client');
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -19,11 +20,13 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
   });
 
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setSuccessMsg('');
     setIsSubmitting(true);
 
     try {
@@ -33,9 +36,15 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
           setIsSubmitting(false);
           return;
         }
-        // Simulating robust auth backend validation
-        const isUserRole = form.email.toLowerCase().includes('admin') ? 'admin' : 'client';
-        const ok = await login(form.email, isUserRole);
+        if (!form.password.trim()) {
+          setErrorMsg('Secure password is required.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Simulating authentication role override
+        const roleToAssign = form.email.toLowerCase().includes('admin') ? 'admin' : selectedRole;
+        const ok = await login(form.email, roleToAssign);
         if (ok) {
           onNavigate('/dashboard');
         }
@@ -45,19 +54,56 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
           setIsSubmitting(false);
           return;
         }
+        if (form.password !== form.confirmPassword) {
+          setErrorMsg('Password confirmation does not match original security key.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Custom state signup handles registration
         const ok = await signup(form.name, form.email, form.company);
         if (ok) {
+          // Keep role in temporary memory session
+          const userStr = localStorage.getItem('gai_user');
+          if (userStr) {
+            const parsed = JSON.parse(userStr);
+            parsed.role = selectedRole; // Apply role toggle
+            localStorage.setItem('gai_user', JSON.stringify(parsed));
+          }
           onNavigate('/dashboard');
         }
-      } else {
-        // Forgot password simulation
+      } else if (activeMode === 'forgot') {
         if (!form.email.trim()) {
           setErrorMsg('Please specify your corporate email address.');
           setIsSubmitting(false);
           return;
         }
-        alert(`Secure reset instructions successfully dispatched to ${form.email}.`);
-        setActiveMode('login');
+        // Simulate sending a reset code and transitioning to reset state
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setSuccessMsg(`Secure password reset token dispatched to ${form.email}.`);
+        setTimeout(() => {
+          setActiveMode('reset');
+          setSuccessMsg('');
+        }, 1500);
+      } else {
+        // Reset password mode
+        if (!form.password.trim() || form.password.length < 6) {
+          setErrorMsg('Password must be at least 6 characters in length.');
+          setIsSubmitting(false);
+          return;
+        }
+        if (form.password !== form.confirmPassword) {
+          setErrorMsg('Security key confirmation mismatch.');
+          setIsSubmitting(false);
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setSuccessMsg('Your system password was successfully updated and hardened. Try logging in now.');
+        setTimeout(() => {
+          setActiveMode('login');
+          setSuccessMsg('');
+          setErrorMsg('');
+        }, 1800);
       }
     } catch (err) {
       setErrorMsg('Critical sandbox error. Please retry or contact system liaison.');
@@ -67,7 +113,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-[80vh] flex items-center justify-center p-4 relative overflow-hidden bg-[#06090F]">
 
       {/* Background visual soft light orbs */}
       <div className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-electric-blue/5 blur-[120px] pointer-events-none" />
@@ -83,20 +129,67 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
         {/* Dynamic Headings */}
         <div className="text-center space-y-1">
           <h2 className="text-xl font-black text-white uppercase tracking-wider">
-            {activeMode === 'login' ? 'Access Client Portal' : activeMode === 'signup' ? 'Initiate Node Registry' : 'Secure Core Recovery'}
+            {activeMode === 'login' ? 'Access Client Portal' :
+             activeMode === 'signup' ? 'Initiate Node Registry' :
+             activeMode === 'forgot' ? 'Secure Core Recovery' :
+             'Reset Credentials'}
           </h2>
           <p className="text-xs text-gray-400">
             {activeMode === 'login' ? 'Input verified credentials to view your cognitive dashboards.' :
              activeMode === 'signup' ? 'Provision a private SQL sandbox schema for your operations.' :
-             'Request password dispatch to your corporate registered inbox.'}
+             activeMode === 'forgot' ? 'Request password dispatch to your corporate registered inbox.' :
+             'Create a secure new password for your administration node.'}
           </p>
         </div>
 
-        {/* Common Alert Box */}
+        {/* Common Alert Boxes */}
         {errorMsg && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center gap-2">
+          <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center gap-2 animate-fade-in">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs p-3 rounded-lg flex items-center gap-2 animate-fade-in">
+            <CheckCircle className="w-4 h-4 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+        )}
+
+        {/* Explicit Role Toggle Selector */}
+        {(activeMode === 'login' || activeMode === 'signup') && (
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Select Sandbox Access Role</label>
+            <div className="grid grid-cols-2 gap-2 p-1 bg-obsidian-light/60 rounded-xl border border-obsidian-border">
+              <button
+                type="button"
+                onClick={() => setSelectedRole('client')}
+                className={`py-2 text-xs font-bold rounded-lg transition-all ${
+                  selectedRole === 'client'
+                    ? 'bg-gradient-to-r from-electric-blue to-blue-600 text-black font-extrabold'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Client Portal Role
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedRole('admin')}
+                className={`py-2 text-xs font-bold rounded-lg transition-all ${
+                  selectedRole === 'admin'
+                    ? 'bg-gradient-to-r from-electric-blue to-blue-600 text-black font-extrabold'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Admin Network Role
+              </button>
+            </div>
+            {selectedRole === 'admin' && (
+              <p className="text-[9px] text-amber-400 italic text-center mt-1">
+                ⚠️ Admin role unlocks CRM pipeline controls, global webhooks, and full database auditing logs.
+              </p>
+            )}
           </div>
         )}
 
@@ -130,30 +223,38 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
             </>
           )}
 
-          {/* Email Address */}
-          <div className="space-y-1">
-            <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Corporate Email</label>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="marcus@growthaiagents.com"
-              className="w-full px-4 py-3 rounded-lg bg-obsidian border border-obsidian-border text-xs focus:outline-none focus:border-electric-blue transition-colors text-white"
-            />
-          </div>
+          {activeMode !== 'reset' && (
+            /* Email Address */
+            <div className="space-y-1">
+              <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Corporate Email</label>
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="marcus@growthaiagents.com"
+                className="w-full px-4 py-3 rounded-lg bg-obsidian border border-obsidian-border text-xs focus:outline-none focus:border-electric-blue transition-colors text-white"
+              />
+            </div>
+          )}
 
           {activeMode !== 'forgot' && (
             /* Password Input */
             <div className="space-y-1">
               <div className="flex justify-between items-center">
-                <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Private Password</label>
+                <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
+                  {activeMode === 'reset' ? 'Create Secure Password' : 'Private Password'}
+                </label>
                 {activeMode === 'login' && (
                   <button
                     type="button"
-                    onClick={() => setActiveMode('forgot')}
-                    className="text-[9px] text-electric-blue font-bold uppercase hover:underline"
+                    onClick={() => {
+                      setActiveMode('forgot');
+                      setErrorMsg('');
+                      setSuccessMsg('');
+                    }}
+                    className="text-[9px] text-electric-blue font-bold uppercase hover:underline flex items-center gap-1"
                   >
-                    Forgot Password?
+                    <HelpCircle className="w-3 h-3" /> Forgot Password?
                   </button>
                 )}
               </div>
@@ -161,6 +262,20 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
                 type="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="••••••••••••"
+                className="w-full px-4 py-3 rounded-lg bg-obsidian border border-obsidian-border text-xs focus:outline-none focus:border-electric-blue transition-colors text-white"
+              />
+            </div>
+          )}
+
+          {(activeMode === 'signup' || activeMode === 'reset') && (
+            /* Confirm Password Input */
+            <div className="space-y-1">
+              <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Confirm Password</label>
+              <input
+                type="password"
+                value={form.confirmPassword}
+                onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                 placeholder="••••••••••••"
                 className="w-full px-4 py-3 rounded-lg bg-obsidian border border-obsidian-border text-xs focus:outline-none focus:border-electric-blue transition-colors text-white"
               />
@@ -176,43 +291,65 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ onNavigate }) => {
             {isSubmitting ? (
               <>
                 <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                VERIFYING AGENT INSTANCE...
+                PROCESSING SECURITY CRYPTO CORE...
               </>
             ) : activeMode === 'login' ? (
               'ENTER CLIENT PORTAL'
             ) : activeMode === 'signup' ? (
               'PROVISION NOW'
+            ) : activeMode === 'forgot' ? (
+              'DISPATCH RECOVERY TOKENS'
             ) : (
-              'DISPATCH RECOVERY LINK'
+              'COMMIT NEW PASSWORD'
             )}
           </button>
 
         </form>
 
         {/* Tab Toggle Bottom links */}
-        <div className="pt-4 border-t border-obsidian-border/50 text-center text-xs text-gray-400">
+        <div className="pt-4 border-t border-obsidian-border/50 text-center text-xs text-gray-400 flex flex-col gap-2">
           {activeMode === 'login' ? (
             <p>
               New corporate partner?{' '}
               <button
                 type="button"
-                onClick={() => setActiveMode('signup')}
+                onClick={() => {
+                  setActiveMode('signup');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
                 className="text-electric-blue font-bold hover:underline"
               >
                 Provision a Node Sandbox
               </button>
             </p>
-          ) : (
+          ) : activeMode === 'signup' ? (
             <p>
               Already established private schema?{' '}
               <button
                 type="button"
-                onClick={() => setActiveMode('login')}
+                onClick={() => {
+                  setActiveMode('login');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
                 className="text-electric-blue font-bold hover:underline"
               >
                 Sign In
               </button>
             </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode('login');
+                setErrorMsg('');
+                setSuccessMsg('');
+              }}
+              className="text-gray-400 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Return to Secure Portal Access
+            </button>
           )}
         </div>
 
