@@ -1,0 +1,13 @@
+version: "3.8"
+
+services:
+  growthai-agents:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: growthai-agents-app
+    ports:
+      - "8080:80"
+    restart: always
+    environment:
+      - NODE_ENV=production

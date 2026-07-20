@@ -74,6 +74,13 @@ export interface SystemSettings {
   webhookUrl: string;
 }
 
+export interface ToastMessage {
+  id: string;
+  title: string;
+  description: string;
+  type: 'success' | 'info' | 'error' | 'warning';
+}
+
 interface AppStateContextType {
   currentUser: User | null;
   leads: Lead[];
@@ -82,6 +89,7 @@ interface AppStateContextType {
   notifications: Notification[];
   activityLogs: ActivityLog[];
   settings: SystemSettings;
+  toasts: ToastMessage[];
   login: (email: string, role: 'admin' | 'client') => Promise<boolean>;
   signup: (name: string, email: string, company: string) => Promise<boolean>;
   logout: () => void;
@@ -94,6 +102,8 @@ interface AppStateContextType {
   markNotificationRead: (id: string) => void;
   clearNotifications: () => void;
   updateSettings: (newSettings: Partial<SystemSettings>) => void;
+  addToast: (title: string, description: string, type?: ToastMessage['type']) => void;
+  removeToast: (id: string) => void;
 }
 
 const AppStateContext = createContext<AppStateContextType | undefined>(undefined);
@@ -253,6 +263,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   });
 
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
   // Sync to local storage
   useEffect(() => {
     localStorage.setItem('gai_user', currentUser ? JSON.stringify(currentUser) : '');
@@ -281,6 +293,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     localStorage.setItem('gai_settings', JSON.stringify(settings));
   }, [settings]);
+
+  const addToast = (title: string, description: string, type: ToastMessage['type'] = 'info') => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+    setToasts(prev => [...prev, { id, title, description, type }]);
+    // Auto clear toast after 4 seconds
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 4000);
+  };
+
+  const removeToast = (id: string) => {
+    setToasts(prev => prev.filter(t => t.id !== id));
+  };
 
   const login = async (email: string, role: 'admin' | 'client'): Promise<boolean> => {
     // Simulate API delay and validate inputs
@@ -316,6 +341,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setActivityLogs(prev => [newLog, ...prev]);
 
+    addToast('Security Login Certified', `Welcome back, ${displayName}! Secure portal session initialized.`, 'success');
+
     return true;
   };
 
@@ -341,11 +368,14 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setNotifications(prev => [newNotif, ...prev]);
 
+    addToast('Node Sandbox Provisioned', `Workspace initialized successfully for ${name} at ${company}!`, 'success');
+
     return true;
   };
 
   const logout = () => {
     setCurrentUser(null);
+    addToast('Session Terminated', 'Secure connection closed successfully.', 'info');
   };
 
   const addLead = (leadData: Omit<Lead, 'id' | 'status' | 'createdAt'>) => {
@@ -377,6 +407,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       details: `${newLead.name} captured under CRM module pipeline with active webhooks.`
     };
     setActivityLogs(prev => [newLog, ...prev]);
+
+    addToast('Lead Qualified', `Captured high-intent prospect ${newLead.name} with target budget ${newLead.budget}!`, 'success');
   };
 
   const updateLeadStatus = (id: string, status: Lead['status']) => {
@@ -463,10 +495,13 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       details: `Scheduled briefing meeting with ${newAppt.leadName} (${newAppt.email})`
     };
     setActivityLogs(prev => [newLog, ...prev]);
+
+    addToast('Briefing Scheduled', `Consultation locked in for ${newAppt.leadName} on ${newAppt.date} at ${newAppt.time}!`, 'success');
   };
 
   const updateAppointmentStatus = (id: string, status: Appointment['status']) => {
     setAppointments(prev => prev.map(appt => appt.id === id ? { ...appt, status } : appt));
+    addToast('Appointment Status Updated', `Appointment transitioned to ${status.toUpperCase()} state.`, 'info');
   };
 
   const markNotificationRead = (id: string) => {
@@ -479,6 +514,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateSettings = (newSettings: Partial<SystemSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
+    addToast('Settings Synchronized', 'System cognitive settings and webhook triggers updated.', 'success');
   };
 
   return (
@@ -490,6 +526,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       notifications,
       activityLogs,
       settings,
+      toasts,
       login,
       signup,
       logout,
@@ -501,7 +538,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       updateAppointmentStatus,
       markNotificationRead,
       clearNotifications,
-      updateSettings
+      updateSettings,
+      addToast,
+      removeToast
     }}>
       {children}
     </AppStateContext.Provider>
