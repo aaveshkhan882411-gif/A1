@@ -134,7 +134,7 @@ export const FloatingChat: React.FC = () => {
 
       {/* Chat window */}
       {isOpen && (
-        <div className="absolute bottom-18 right-0 w-[350px] sm:w-[400px] h-[550px] rounded-2xl glass-panel border border-electric-blue/40 flex flex-col shadow-[0_15px_40px_rgba(0,240,255,0.15)] overflow-hidden animate-slide-up text-white">
+        <div className="absolute bottom-20 right-0 w-[350px] sm:w-[400px] h-[550px] rounded-2xl glass-panel border border-electric-blue/40 flex flex-col shadow-[0_15px_40px_rgba(0,240,255,0.15)] overflow-hidden animate-slide-up text-white">
 
           {/* Header */}
           <div className="p-4 bg-[#0E131F]/90 border-b border-obsidian-border flex items-center justify-between">
