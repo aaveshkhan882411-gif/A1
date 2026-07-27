@@ -14,6 +14,7 @@ import { Footer } from './components/Footer';
 import { AuthPages } from './components/AuthPages';
 import { MarketingPages } from './components/MarketingPages';
 import { Blog } from './components/Blog';
+import { InteractiveExplorer } from './components/InteractiveExplorer';
 
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 
@@ -86,6 +87,7 @@ function AppContent() {
         {currentPath === '/' && (
           <div className="animate-fade-in">
             <Hero onNavigate={handleNavigate} />
+            <InteractiveExplorer />
             <Features />
             <RoiCalculator />
             <CaseStudies />
