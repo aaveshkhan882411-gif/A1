@@ -1,4 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { AuthService } from '../auth/authService';
+import { NotificationService } from '../communications/notificationService';
+import { Logger } from '../monitoring/logger';
 
 // Interfaces for our Production Database Model simulation in React state
 export interface User {
@@ -308,68 +311,34 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const login = async (email: string, role: 'admin' | 'client'): Promise<boolean> => {
-    // Simulate API delay and validate inputs
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    // Accept standard emails for beautiful client auth experiences
-    let displayName = 'Valued Client';
-    let companyName = 'Enterprise Partner Ltd.';
-    if (email.toLowerCase().includes('admin')) {
-      displayName = 'Marcus Aurelius';
-      companyName = 'GrowthAI Corporate';
-    } else {
-      const namePart = email.split('@')[0];
-      displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-    }
-
-    const newUser: User = {
-      id: `u-${Math.random().toString(36).substr(2, 9)}`,
-      name: displayName,
-      email: email,
-      role: role,
-      company: companyName,
-    };
+    const newUser = await AuthService.authenticateUser(email, role);
     setCurrentUser(newUser);
 
     // Append audit logs
-    const newLog: ActivityLog = {
-      id: `log-${Date.now()}`,
-      action: 'Secure Login Session Initiated',
-      performedBy: displayName,
-      timestamp: new Date().toISOString(),
-      details: `User with email ${email} successfully certified and established secure cookie/session layer.`
-    };
+    const newLog = Logger.createActivityLog(
+      'Secure Login Session Initiated',
+      newUser.name,
+      `User with email ${email} successfully certified and established secure cookie/session layer.`
+    );
     setActivityLogs(prev => [newLog, ...prev]);
 
-    addToast('Security Login Certified', `Welcome back, ${displayName}! Secure portal session initialized.`, 'success');
-
+    addToast('Security Login Certified', `Welcome back, ${newUser.name}! Secure portal session initialized.`, 'success');
     return true;
   };
 
   const signup = async (name: string, email: string, company: string): Promise<boolean> => {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const newUser: User = {
-      id: `u-${Math.random().toString(36).substr(2, 9)}`,
-      name: name,
-      email: email,
-      role: 'client',
-      company: company,
-    };
+    const newUser = await AuthService.registerUser(name, email, company);
     setCurrentUser(newUser);
 
     // Notify administrators
-    const newNotif: Notification = {
-      id: `n-${Date.now()}`,
-      title: 'New Client Registered',
-      description: `${name} of ${company} joined GrowthAI portal.`,
-      type: 'system',
-      read: false,
-      timestamp: new Date().toISOString(),
-    };
+    const newNotif = NotificationService.createNotification(
+      'New Client Registered',
+      `${name} of ${company} joined GrowthAI portal.`,
+      'system'
+    );
     setNotifications(prev => [newNotif, ...prev]);
 
     addToast('Node Sandbox Provisioned', `Workspace initialized successfully for ${name} at ${company}!`, 'success');
-
     return true;
   };
 
@@ -388,24 +357,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLeads(prev => [newLead, ...prev]);
 
     // Send instant lead acquisition notification
-    const newNotif: Notification = {
-      id: `n-${Date.now()}`,
-      title: 'High Quality Lead Acquired',
-      description: `${newLead.name} from ${newLead.company} submitted budget of ${newLead.budget}`,
-      type: 'lead',
-      read: false,
-      timestamp: new Date().toISOString()
-    };
+    const newNotif = NotificationService.createNotification(
+      'High Quality Lead Acquired',
+      `${newLead.name} from ${newLead.company} submitted budget of ${newLead.budget}`,
+      'lead'
+    );
     setNotifications(prev => [newNotif, ...prev]);
 
     // Append to system logs
-    const newLog: ActivityLog = {
-      id: `log-${Date.now()}`,
-      action: 'AI Lead Capture & Processing',
-      performedBy: 'GrowthAI LeadEngine',
-      timestamp: new Date().toISOString(),
-      details: `${newLead.name} captured under CRM module pipeline with active webhooks.`
-    };
+    const newLog = Logger.createActivityLog(
+      'AI Lead Capture & Processing',
+      'GrowthAI LeadEngine',
+      `${newLead.name} captured under CRM module pipeline with active webhooks.`
+    );
     setActivityLogs(prev => [newLog, ...prev]);
 
     addToast('Lead Qualified', `Captured high-intent prospect ${newLead.name} with target budget ${newLead.budget}!`, 'success');
@@ -415,13 +379,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLeads(prev => prev.map(lead => lead.id === id ? { ...lead, status } : lead));
 
     const lead = leads.find(l => l.id === id);
-    const newLog: ActivityLog = {
-      id: `log-${Date.now()}`,
-      action: 'Lead Pipeline Update',
-      performedBy: currentUser?.name || 'Automated CRM Agent',
-      timestamp: new Date().toISOString(),
-      details: `Lead status for ${lead?.name || 'Unknown'} converted to: ${status.toUpperCase()}`
-    };
+    const newLog = Logger.createActivityLog(
+      'Lead Pipeline Update',
+      currentUser?.name || 'Automated CRM Agent',
+      `Lead status for ${lead?.name || 'Unknown'} converted to: ${status.toUpperCase()}`
+    );
     setActivityLogs(prev => [newLog, ...prev]);
   };
 
@@ -476,24 +438,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setAppointments(prev => [newAppt, ...prev]);
 
     // Send notification
-    const newNotif: Notification = {
-      id: `n-${Date.now()}`,
-      title: 'Appointment Booked',
-      description: `Meeting with ${newAppt.leadName} on ${newAppt.date} at ${newAppt.time}.`,
-      type: 'appointment',
-      read: false,
-      timestamp: new Date().toISOString()
-    };
+    const newNotif = NotificationService.createNotification(
+      'Appointment Booked',
+      `Meeting with ${newAppt.leadName} on ${newAppt.date} at ${newAppt.time}.`,
+      'appointment'
+    );
     setNotifications(prev => [newNotif, ...prev]);
 
     // Append to logs
-    const newLog: ActivityLog = {
-      id: `log-${Date.now()}`,
-      action: 'AI Auto-Calendar Scheduling',
-      performedBy: 'GrowthAI CalendarEngine',
-      timestamp: new Date().toISOString(),
-      details: `Scheduled briefing meeting with ${newAppt.leadName} (${newAppt.email})`
-    };
+    const newLog = Logger.createActivityLog(
+      'AI Auto-Calendar Scheduling',
+      'GrowthAI CalendarEngine',
+      `Scheduled briefing meeting with ${newAppt.leadName} (${newAppt.email})`
+    );
     setActivityLogs(prev => [newLog, ...prev]);
 
     addToast('Briefing Scheduled', `Consultation locked in for ${newAppt.leadName} on ${newAppt.date} at ${newAppt.time}!`, 'success');
