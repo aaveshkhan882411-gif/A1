@@ -61,6 +61,12 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
       setActiveCategory('ecommerce');
     }
     setShowResult(true);
+
+    // Smooth scroll to the interactive-explorer section
+    const el = document.getElementById('interactive-explorer');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const categories = [
