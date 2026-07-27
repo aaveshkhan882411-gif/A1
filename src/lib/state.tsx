@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AuthService } from '../auth/authService';
 import { NotificationService } from '../communications/notificationService';
 import { Logger } from '../monitoring/logger';
+import { DatabaseMigrationManager } from '../database/migrations';
+import { DatabaseSeeder } from '../database/seed';
 
 // Interfaces for our Production Database Model simulation in React state
 export interface User {
@@ -224,6 +226,16 @@ const initialLogs: ActivityLog[] = [
 ];
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Trigger Database migrations and seedings on bootstrap
+  useEffect(() => {
+    try {
+      DatabaseMigrationManager.runMigrations();
+      DatabaseSeeder.seedAll();
+    } catch (err) {
+      console.error('Critical Database initialization aborted:', err);
+    }
+  }, []);
+
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('gai_user');
     return saved ? JSON.parse(saved) : null;
