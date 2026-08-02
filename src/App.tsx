@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppStateProvider, useAppState } from './lib/state';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { InteractiveExplorer } from './components/InteractiveExplorer';
 import { Features } from './components/Features';
 import { RoiCalculator } from './components/RoiCalculator';
 import { CaseStudies } from './components/CaseStudies';
@@ -86,6 +87,7 @@ function AppContent() {
         {currentPath === '/' && (
           <div className="animate-fade-in">
             <Hero onNavigate={handleNavigate} />
+            <InteractiveExplorer />
             <Features />
             <RoiCalculator />
             <CaseStudies />
