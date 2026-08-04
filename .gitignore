@@ -7,3 +7,4 @@ dist-ssr
 .DS_Store
 *.zip
 *.tar.gz
+dev_server.log
