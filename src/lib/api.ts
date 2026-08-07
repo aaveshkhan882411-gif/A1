@@ -96,6 +96,14 @@ class GrowthAiBackendApi {
     return true;
   }
 
+  // API Key verification check logic
+  async verifyApiKey(keyToVerify: string): Promise<boolean> {
+    await delay(200);
+    const keys = await this.getApiKeys();
+    const found = keys.find(k => k.key === keyToVerify);
+    return found ? found.status === 'active' : false;
+  }
+
   // Payment Invoices Node
   async getInvoices(): Promise<PaymentInvoice[]> {
     await delay(300);
