@@ -1,5 +1,6 @@
 import React from 'react';
 import { Cpu, Shield, Bot, Calendar, Sparkles, TrendingUp, DollarSign, Activity } from 'lucide-react';
+import { InteractiveExplorer } from './InteractiveExplorer';
 
 interface HeroProps {
   onNavigate: (path: string) => void;
@@ -80,54 +81,9 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
 
         </div>
 
-        {/* Hero Right Visual Section (AI Globe Animation Concept) */}
-        <div className="lg:col-span-5 relative flex items-center justify-center">
-          <div className="relative w-full aspect-square max-w-[400px] lg:max-w-none flex items-center justify-center">
-
-            {/* Spinning Rings */}
-            <div className="absolute inset-0 border-2 border-dashed border-electric-blue/15 rounded-full animate-spin [animation-duration:40s]" />
-            <div className="absolute inset-8 border border-dashed border-indigo-500/20 rounded-full animate-spin [animation-duration:20s] [animation-direction:reverse]" />
-            <div className="absolute inset-16 border-2 border-dotted border-white/10 rounded-full animate-spin [animation-duration:60s]" />
-
-            {/* Core Orb UI */}
-            <div className="relative w-64 h-64 rounded-full bg-gradient-to-tr from-[#0E131F] to-indigo-950 border border-electric-blue/45 neon-box-glow flex flex-col items-center justify-center p-6 text-center z-10 animate-float">
-
-              <div className="relative mb-4">
-                <div className="p-3 bg-obsidian-light rounded-2xl border border-electric-blue/30">
-                  <Bot className="w-10 h-10 text-electric-blue" />
-                </div>
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#06090F]" />
-              </div>
-
-              <span className="text-xs font-bold text-white uppercase tracking-widest">Titan Active Agent</span>
-              <span className="text-[10px] text-gray-400 mt-1">Multi-Threading Language Model</span>
-
-              {/* Micro activity indicators */}
-              <div className="flex items-center gap-1.5 mt-4 bg-obsidian-lighter px-3 py-1.5 rounded-full border border-obsidian-border">
-                <Activity className="w-3 h-3 text-electric-blue animate-pulse" />
-                <span className="text-[9px] text-electric-blue font-bold tracking-wider uppercase">Live Sync: 40+ Channels</span>
-              </div>
-
-            </div>
-
-            {/* Float badges orbiting */}
-            <div className="absolute -top-4 -right-2 glass-panel border-electric-blue/30 px-3.5 py-2.5 rounded-xl flex items-center gap-2 animate-bounce [animation-duration:4s]">
-              <Calendar className="w-4 h-4 text-emerald-400" />
-              <div className="flex flex-col text-left">
-                <span className="text-[9px] text-gray-500 font-bold uppercase">Booking Rate</span>
-                <span className="text-[11px] text-white font-extrabold">+84% Conversion</span>
-              </div>
-            </div>
-
-            <div className="absolute -bottom-6 -left-4 glass-panel border-electric-blue/30 px-3.5 py-2.5 rounded-xl flex items-center gap-2 animate-bounce [animation-duration:5s]">
-              <DollarSign className="w-4 h-4 text-amber-400" />
-              <div className="flex flex-col text-left">
-                <span className="text-[9px] text-gray-500 font-bold uppercase">Average ROI</span>
-                <span className="text-[11px] text-white font-extrabold">12x Multiplier</span>
-              </div>
-            </div>
-
-          </div>
+        {/* Hero Right Visual Section (Premium Interactive Selector Panel) */}
+        <div className="lg:col-span-5 relative w-full flex items-center justify-center">
+          <InteractiveExplorer />
         </div>
 
       </div>
